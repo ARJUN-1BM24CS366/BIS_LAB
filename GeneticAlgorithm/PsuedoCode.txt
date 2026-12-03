@@ -1,0 +1,79 @@
+ALGORITHM GENETIC_ALGORITHM()
+
+    // Step 1: Initialize parameters
+    POPULATION_SIZE = 10
+    CHROMOSOME_LENGTH = 8
+    GENERATIONS = 50
+    MUTATION_RATE = 0.01
+
+    // Step 2: Generate initial population
+    population = INITIALIZE_POPULATION(POPULATION_SIZE)
+
+    FOR generation = 1 TO GENERATIONS:
+
+        new_population = EMPTY_LIST
+
+        // Step 3: Evaluate fitness
+        FOR each chromosome IN population:
+            chromosome.fitness = FITNESS(chromosome)
+        END FOR
+
+        // Step 4: Preserve the best chromosome
+        best = FIND_BEST(population)
+        ADD(new_population, COPY(best))
+
+        // Step 5: Generate new offspring
+        WHILE SIZE(new_population) < POPULATION_SIZE:
+
+            // Step 6: Select parents
+            parent1 = TOURNAMENT_SELECTION(population)
+            parent2 = TOURNAMENT_SELECTION(population)
+
+            // Step 7: Perform crossover
+            crossover_point = RANDOM(1, CHROMOSOME_LENGTH - 1)
+
+            child1 = parent1[0:crossover_point]
+                     + parent2[crossover_point:]
+
+            child2 = parent2[0:crossover_point]
+                     + parent1[crossover_point:]
+
+            // Step 8: Perform mutation
+            FOR each gene IN child1:
+                IF RANDOM() < MUTATION_RATE:
+                    gene = 1 - gene
+                END IF
+            END FOR
+
+            FOR each gene IN child2:
+                IF RANDOM() < MUTATION_RATE:
+                    gene = 1 - gene
+                END IF
+            END FOR
+
+            // Step 9: Add offspring
+            ADD(new_population, child1)
+
+            IF SIZE(new_population) < POPULATION_SIZE:
+                ADD(new_population, child2)
+            END IF
+
+        END WHILE
+
+        // Step 10: Replace old population
+        population = new_population
+
+        // Step 11: Display best solution
+        best = FIND_BEST(population)
+
+        PRINT("Generation:", generation)
+        PRINT("Best Fitness:", FITNESS(best))
+
+    END FOR
+
+    // Step 12: Return final solution
+    best_solution = FIND_BEST(population)
+
+    RETURN best_solution
+
+END ALGORITHM
