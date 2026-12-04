@@ -1,0 +1,88 @@
+
+ALGORITHM GENE_EXPRESSION_ALGORITHM()
+
+    POPULATION_SIZE = 20
+    ITERATIONS = 30
+    MUTATION_RATE = 0.1
+
+    population = INITIALIZE_POPULATION()
+
+    best_solution = NULL
+    best_fitness = INFINITY
+
+    FOR iteration = 1 TO ITERATIONS:
+
+        // Gene Expression
+        FOR EACH chromosome IN population:
+
+            expressed_solution = GENE_EXPRESSION(chromosome)
+
+            fitness_value = EVALUATE_FITNESS(
+                                expressed_solution
+                            )
+
+        END FOR
+
+        // Find Best Individual
+        current_best = FIND_BEST(population)
+
+        IF FITNESS(current_best) < best_fitness:
+
+            best_fitness = FITNESS(current_best)
+            best_solution = current_best
+
+        END IF
+
+        new_population = EMPTY
+
+        // Selection and Reproduction
+        WHILE SIZE(new_population) < POPULATION_SIZE:
+
+            parent1 = SELECT_PARENT(population)
+            parent2 = SELECT_PARENT(population)
+
+            // Crossover
+            child = CROSSOVER(parent1, parent2)
+
+            // Mutation
+            FOR EACH gene IN child:
+
+                IF RANDOM() < MUTATION_RATE:
+
+                    gene = MUTATE(gene)
+
+                END IF
+
+            END FOR
+
+            APPLY_BOUNDARIES(child)
+
+            ADD child TO new_population
+
+        END WHILE
+
+        population = new_population
+
+        PRINT iteration, best_fitness
+
+    END FOR
+
+    RETURN best_solution, best_fitness
+
+END ALGORITHM
+
+
+FUNCTION FITNESS(solution):
+
+    RETURN SUM_OF_SQUARES(solution)
+
+END FUNCTION
+
+
+FUNCTION GENE_EXPRESSION(chromosome):
+
+    expressed_solution = COPY(chromosome)
+
+    RETURN expressed_solution
+
+END FUNCTION

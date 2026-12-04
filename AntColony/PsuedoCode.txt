@@ -1,0 +1,105 @@
+
+ALGORITHM ANT_COLONY_OPTIMIZATION()
+
+    // Step 1: Initialize parameters
+    NUM_ANTS = 10
+    ITERATIONS = 20
+    ALPHA = 1.0
+    BETA = 2.0
+    EVAPORATION = 0.5
+    Q = 100
+
+    // Step 2: Initialize distance matrix
+    distance = INITIALIZE_DISTANCE_MATRIX()
+
+    // Step 3: Initialize pheromone levels
+    FOR each city i:
+        FOR each city j:
+            pheromone[i][j] = 1.0
+
+            IF distance[i][j] > 0:
+                visibility[i][j] = 1 / distance[i][j]
+            END IF
+        END FOR
+    END FOR
+
+    best_path = NULL
+    best_distance = INFINITY
+
+    // Step 4: Begin iterations
+    FOR iteration = 1 TO ITERATIONS:
+
+        all_paths = EMPTY_LIST
+
+        // Step 5: Each ant constructs a path
+        FOR ant = 1 TO NUM_ANTS:
+
+            path = [START_CITY]
+            visited = {START_CITY}
+
+            WHILE current_city != DESTINATION:
+
+                // Step 6: Calculate transition probabilities
+                FOR each unvisited city j:
+
+                    probability[j] =
+                        pheromone[current_city][j] ^ ALPHA
+                        * visibility[current_city][j] ^ BETA
+
+                END FOR
+
+                NORMALIZE(probability)
+
+                // Step 7: Select next city
+                next_city = RANDOM_SELECTION(probability)
+
+                ADD(path, next_city)
+                ADD(visited, next_city)
+
+                current_city = next_city
+
+            END WHILE
+
+            // Step 8: Calculate path distance
+            path_distance = CALCULATE_DISTANCE(path)
+
+            ADD(all_paths, (path, path_distance))
+
+            IF path_distance < best_distance:
+
+                best_distance = path_distance
+                best_path = path
+
+            END IF
+
+        END FOR
+
+        // Step 9: Evaporate pheromones
+        FOR each edge (i, j):
+
+            pheromone[i][j] =
+                (1 - EVAPORATION) * pheromone[i][j]
+
+        END FOR
+
+        // Step 10: Deposit pheromones
+        FOR each ant_path IN all_paths:
+
+            deposit = Q / path_distance
+
+            FOR each edge (i, j) IN ant_path:
+
+                pheromone[i][j] += deposit
+
+            END FOR
+
+        END FOR
+
+        PRINT(iteration, best_distance)
+
+    END FOR
+
+    // Step 11: Return best solution
+    RETURN best_path, best_distance
+
+END ALGORITHM

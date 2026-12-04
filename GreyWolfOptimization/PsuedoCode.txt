@@ -1,0 +1,124 @@
+
+ALGORITHM GREY_WOLF_OPTIMIZATION()
+
+    // Step 1: Initialize parameters
+    NUM_WOLVES = 15
+    ITERATIONS = 20
+    DIMENSIONS = 2
+
+    LOWER_BOUND = -10
+    UPPER_BOUND = 10
+
+    // Step 2: Initialize wolf population
+    wolves = RANDOM_POPULATION(NUM_WOLVES)
+
+    // Step 3: Initialize leaders
+    Alpha = NULL
+    Beta = NULL
+    Delta = NULL
+
+    Alpha_Score = INFINITY
+    Beta_Score = INFINITY
+    Delta_Score = INFINITY
+
+
+    // Step 4: Begin optimization
+    FOR iteration = 1 TO ITERATIONS:
+
+        // Step 5: Evaluate fitness
+        FOR each wolf IN wolves:
+
+            score = FITNESS(wolf)
+
+            // Update Alpha
+            IF score < Alpha_Score:
+
+                Delta = Beta
+                Delta_Score = Beta_Score
+
+                Beta = Alpha
+                Beta_Score = Alpha_Score
+
+                Alpha = wolf
+                Alpha_Score = score
+
+            // Update Beta
+            ELSE IF score < Beta_Score:
+
+                Delta = Beta
+                Delta_Score = Beta_Score
+
+                Beta = wolf
+                Beta_Score = score
+
+            // Update Delta
+            ELSE IF score < Delta_Score:
+
+                Delta = wolf
+                Delta_Score = score
+
+            END IF
+
+        END FOR
+
+
+        // Step 6: Calculate control parameter
+        a = 2 - (2 * iteration / ITERATIONS)
+
+
+        // Step 7: Update wolf positions
+        FOR each wolf IN wolves:
+
+            FOR each dimension j:
+
+                // Calculate Alpha influence
+                A1 = 2 * a * RANDOM() - a
+                C1 = 2 * RANDOM()
+
+                D_alpha = ABS(C1 * Alpha[j] - wolf[j])
+                X1 = Alpha[j] - A1 * D_alpha
+
+
+                // Calculate Beta influence
+                A2 = 2 * a * RANDOM() - a
+                C2 = 2 * RANDOM()
+
+                D_beta = ABS(C2 * Beta[j] - wolf[j])
+                X2 = Beta[j] - A2 * D_beta
+
+
+                // Calculate Delta influence
+                A3 = 2 * a * RANDOM() - a
+                C3 = 2 * RANDOM()
+
+                D_delta = ABS(C3 * Delta[j] - wolf[j])
+                X3 = Delta[j] - A3 * D_delta
+
+
+                // Step 8: Calculate new position
+                wolf[j] = (X1 + X2 + X3) / 3
+
+            END FOR
+
+            APPLY_BOUNDARIES(wolf)
+
+        END FOR
+
+
+        PRINT("Iteration:", iteration)
+        PRINT("Best Fitness:", Alpha_Score)
+
+    END FOR
+
+
+    // Step 9: Return best solution
+    RETURN Alpha, Alpha_Score
+
+END ALGORITHM
+
+
+FUNCTION FITNESS(position):
+
+    RETURN SUM_OF_SQUARES(position)
+
+END FUNCTION

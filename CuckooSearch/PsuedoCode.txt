@@ -1,0 +1,103 @@
+
+ALGORITHM CUCKOO_SEARCH()
+
+    // Step 1: Initialize parameters
+    NUM_NESTS = 15
+    ITERATIONS = 20
+    PA = 0.25
+
+    DIMENSIONS = 2
+    LOWER_BOUND = -10
+    UPPER_BOUND = 10
+
+    // Step 2: Initialize nests
+    nests = INITIALIZE_NESTS(NUM_NESTS)
+
+    // Step 3: Evaluate initial fitness
+    FOR each nest i:
+
+        fitness_values[i] = FITNESS(nests[i])
+
+    END FOR
+
+    // Step 4: Find initial best solution
+    best_index = FIND_MINIMUM(fitness_values)
+
+    best_nest = nests[best_index]
+    best_fitness = fitness_values[best_index]
+
+
+    // Step 5: Begin optimization
+    FOR iteration = 1 TO ITERATIONS:
+
+        // Step 6: Generate new solutions
+        FOR each nest i:
+
+            new_nest = nests[i] + LEVY_FLIGHT()
+
+            new_nest = APPLY_BOUNDARIES(new_nest)
+
+            new_fitness = FITNESS(new_nest)
+
+            // Step 7: Select a random nest
+            j = RANDOM_NEST()
+
+            // Step 8: Replace nest if new solution is better
+            IF new_fitness < fitness_values[j]:
+
+                nests[j] = new_nest
+                fitness_values[j] = new_fitness
+
+            END IF
+
+        END FOR
+
+
+        // Step 9: Abandon poor nests
+        FOR each nest i:
+
+            IF RANDOM() < PA:
+
+                nests[i] = GENERATE_RANDOM_SOLUTION()
+
+                fitness_values[i] = FITNESS(nests[i])
+
+            END IF
+
+        END FOR
+
+
+        // Step 10: Update best solution
+        best_index = FIND_MINIMUM(fitness_values)
+
+        IF fitness_values[best_index] < best_fitness:
+
+            best_fitness = fitness_values[best_index]
+            best_nest = COPY(nests[best_index])
+
+        END IF
+
+        PRINT("Iteration:", iteration)
+        PRINT("Best Fitness:", best_fitness)
+
+    END FOR
+
+
+    // Step 11: Return best solution
+    RETURN best_nest, best_fitness
+
+END ALGORITHM
+
+
+FUNCTION FITNESS(solution):
+
+    RETURN SUM_OF_SQUARES(solution)
+
+END FUNCTION
+
+
+FUNCTION LEVY_FLIGHT():
+
+    RETURN RANDOM_HEAVY_TAILED_STEP()
+
+END FUNCTION

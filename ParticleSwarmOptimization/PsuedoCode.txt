@@ -1,0 +1,108 @@
+
+ALGORITHM PARTICLE_SWARM_OPTIMIZATION()
+
+    // Step 1: Initialize parameters
+    NUM_PARTICLES = 30
+    DIMENSIONS = 2
+    ITERATIONS = 100
+
+    W = 0.7
+    C1 = 1.5
+    C2 = 1.5
+
+    LOWER_BOUND = -10
+    UPPER_BOUND = 10
+
+
+    // Step 2: Initialize particle positions and velocities
+    positions = RANDOM_POSITIONS(NUM_PARTICLES)
+    velocities = RANDOM_VELOCITIES(NUM_PARTICLES)
+
+
+    // Step 3: Initialize personal best
+    FOR each particle i:
+
+        pbest_position[i] = positions[i]
+        pbest_score[i] = FITNESS(positions[i])
+
+    END FOR
+
+
+    // Step 4: Initialize global best
+    gbest_index = FIND_MINIMUM(pbest_score)
+
+    gbest_position = pbest_position[gbest_index]
+    gbest_score = pbest_score[gbest_index]
+
+
+    // Step 5: Begin optimization
+    FOR iteration = 1 TO ITERATIONS:
+
+        FOR each particle i:
+
+            // Step 6: Evaluate current fitness
+            current_score = FITNESS(positions[i])
+
+
+            // Step 7: Update personal best
+            IF current_score < pbest_score[i]:
+
+                pbest_score[i] = current_score
+                pbest_position[i] = positions[i]
+
+            END IF
+
+
+            // Step 8: Update global best
+            IF current_score < gbest_score:
+
+                gbest_score = current_score
+                gbest_position = positions[i]
+
+            END IF
+
+
+            // Step 9: Generate random values
+            r1 = RANDOM()
+            r2 = RANDOM()
+
+
+            // Step 10: Update velocity
+            velocities[i] = W * velocities[i]
+
+                + C1 * r1 * (pbest_position[i] - positions[i])
+
+                + C2 * r2 * (gbest_position - positions[i])
+
+
+            // Step 11: Update particle position
+            positions[i] = positions[i] + velocities[i]
+
+
+            // Step 12: Apply boundary conditions
+            positions[i] = CLAMP(
+                positions[i],
+                LOWER_BOUND,
+                UPPER_BOUND
+            )
+
+        END FOR
+
+
+        PRINT("Iteration:", iteration)
+        PRINT("Best Fitness:", gbest_score)
+
+    END FOR
+
+
+    // Step 13: Return best solution
+    RETURN gbest_position, gbest_score
+
+END ALGORITHM
+
+
+FUNCTION FITNESS(position):
+
+    RETURN SUM_OF_SQUARES(position)
+
+END FUNCTION
